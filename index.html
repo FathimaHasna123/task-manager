@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Task Manager</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-container">
+<header class="header">
+<h1>Task Manager</h1>
+<p>Organize your day and stay productive.</p>
+</header>
+
+<section class="stats-container">
+
+<div class="stat-card">
+<h2 id="totalTasks">0</h2>
+<p>Total Tasks</p>
+</div>
+
+<div class="stat-card completed-stat">
+<h2 id="completedTasks">0</h2>
+<p>Completed</p>
+</div>
+
+<div class="stat-card pending-stat">
+<h2 id="pendingTasks">0</h2>
+<p>Pending</p>
+</div>
+
+</section>
+
+<section class="task-input-section">
+
+<form id="taskForm">
+
+<input type="text"  id="taskInput" placeholder="Enter a new task..." autocomplete="off">
+<button type="submit" id="addTaskBtn">+ Add Task</button>
+
+</form>
+
+<p id="errorMessage" class="error-message"></p>
+</section>
+
+<section class="filter-section">
+
+<button class="filter-btn active" data-filter="all">All</button>
+<button class="filter-btn" data-filter="pending">Pending</button>
+<button class="filter-btn" data-filter="completed">Completed</button>
+
+</section>
+
+<!-- task list -->
+<section class="tasks-section">
+<ul id="taskList"></ul>
+<p id="emptyMessage" class="empty-message">No tasks available.</p>
+
+ </section>
+
+<section class="quote-section">
+<h2>Daily Motivation</h2>
+<p id="quoteText">Loading motivational quote...</p>
+<p id="quoteAuthor"></p>
+
+</section>
+
+
+<footer>
+<p>Stay focused. One task at a time.</p>
+</footer>
+
+    </div>
+
+
+    <script type="module" src="js/main.js"></script>
+
+</body>
+</html>
