@@ -1,142 +1,81 @@
-import {tasks,addTask,editTask,deleteTask,toggleTask} from "./taskService.js";
-import {renderTasks,renderStats} from "./ui.js";
-import {fetchDailyQuote} from "./quoteService.js";
+import { addTask, toggleTask, editTask, deleteTask } from "./taskService.js";
+import { renderTasks, renderStats } from "./ui.js";
+import { fetchDailyQuote } from "./quoteService.js";
+
 
 
 let currentFilter = "all";
 
-
 const taskForm = document.getElementById("taskForm");
-
 const taskInput = document.getElementById("taskInput");
-
-const taskList = document.getElementById("taskList");
-
 const errorMessage = document.getElementById("errorMessage");
 
-const filterButtons = document.querySelectorAll(".filter-btn");
-
-
-function refreshUI() {
-    renderTasks(currentFilter);
-    renderStats();
-
+function updateScreen() {
+  renderTasks(currentFilter, handleToggle, handleEdit, handleDelete);
+  renderStats();
 }
 
+function handleToggle(taskId) {
+  toggleTask(taskId);
+  updateScreen();
+}
+
+function handleEdit(taskId, oldTitle) {
+  const updated = prompt("Edit task name:", oldTitle);
+  if (updated === null) {
+    return;
+  }
+  const cleanTitle = updated.trim();
+  if (cleanTitle === "") {
+    errorMessage.textContent = "Task name cannot be empty.";
+    return;
+  }
+  errorMessage.textContent = "";
+  editTask(taskId, cleanTitle);
+  updateScreen();
+}
+
+function handleDelete(taskId) {
+  const isConfirmed = confirm("Do you want to delete this task?");
+  if (isConfirmed) {
+    deleteTask(taskId);
+    updateScreen();
+  }
+}
 
 taskForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const cleanTitle = taskInput.value.trim();
 
-    event.preventDefault();
+  if (cleanTitle === "") {
+    errorMessage.textContent = "Please enter a task before adding.";
+    taskInput.focus();
+    return;
+  }
 
-    const title = taskInput.value.trim();
+  errorMessage.textContent = "";
+  addTask(cleanTitle);
+  taskInput.value = "";
+  taskInput.focus();
+  updateScreen();
+});
 
-    if (title === "") {
-        errorMessage.textContent =
-            "Please enter a task before adding.";
-        taskInput.focus();
-        return;
+// Filter buttons
+document.getElementById("filterAll").addEventListener("click", function () {
+  currentFilter = "all";
+  updateScreen();
+});
 
-    }
+document.getElementById("filterCompleted").addEventListener("click", function () {
+  currentFilter = "completed";
+  updateScreen();
+});
 
-    errorMessage.textContent = "";
-
-    addTask(title);
-
-    taskInput.value = "";
-
-    refreshUI();
-
+document.getElementById("filterPending").addEventListener("click", function () {
+  currentFilter = "pending";
+  updateScreen();
 });
 
 
-taskList.addEventListener("click", function (event) {
-    const button = event.target.closest("button");
-    if (!button) {
-        return;
-    }
-
-    const action = button.dataset.action;
-
-    const taskId = Number(button.dataset.id);
-
-    const selectedTask = tasks.find(task => task.id === taskId);
-
-
-    if (!selectedTask) {
-        return;
-    }
-
-    if (action === "toggle") {
-        toggleTask(taskId);
-        refreshUI();
-    }
-
-
-    else if (action === "edit") {
-        const updatedTitle = prompt(
-            "Edit your task:",
-            selectedTask.title
-        );
-
-
-        if (updatedTitle === null) {
-            return;
-        }
-
-
-    
-        const cleanTitle = updatedTitle.trim();
-
-        if (cleanTitle === "") {
-            alert("Task name cannot be empty.");
-            return;
-
-        }
-
-
-        editTask(taskId, cleanTitle);
-        refreshUI();
-
-    }
-
-    else if (action === "delete") {
-        const confirmDelete = confirm(
-            "Are you sure you want to delete this task?"
-        );
-
-
-        if (confirmDelete) {
-            deleteTask(taskId);
-            refreshUI();
-
-        }
-    }
-
-});
-
-
-filterButtons.forEach(button => {
-    button.addEventListener("click", function () {
-        currentFilter = button.dataset.filter;
-
-        filterButtons.forEach(filterButton => {
-            filterButton.classList.remove("active");
-
-        });
-
-
-        button.classList.add("active");
-        renderTasks(currentFilter);
-
-    });
-
-});
-
-
-function initializeApp() {
-    refreshUI();
-    fetchDailyQuote();
-
-}
-
-initializeApp();
+updateScreen();
+fetchDailyQuote();
